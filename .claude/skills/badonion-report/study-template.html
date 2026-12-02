@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>스터디 합본 템플릿</title>
+<meta name="description" content="스터디 합본 양식 템플릿. 결론 한 장 → 편별 한 줄 결론 → 도식 → 짧은 근거 → 자세히 보기. 내용은 모두 가상의 예시임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* =========================================================
+   1) 색상 토큰 — 밝은 테마 기본, 어두운 테마는 시스템 설정 또는 data-theme="dark"
+   ========================================================= */
+:root {
+  --bg: #f5f6f8;          /* 페이지 바탕 */
+  --surface: #ffffff;     /* 카드·도식 바탕 */
+  --ink: #16202b;         /* 본문 글씨 */
+  --muted: #5b6878;       /* 보조 글씨·축 */
+  --line: #d9dee5;        /* 테두리·격자 */
+  --accent: #2f5bd3;      /* 파랑: 링크·주 계열·현재 흐름 */
+  --accent-soft: #e7edfb;
+  --hot: #c2571b;         /* 주황: 결론·지금·더 나은 쪽·핵심 한 개 */
+  --hot-soft: #fbede3;
+  --ai: #1f8a70;          /* 초록: 좋음·자동화·AI 몫 */
+  --ai-soft: #def3ec;
+  --mix: #a5610b;         /* 황토: 일부·주의 */
+  --mix-soft: #f8eedd;
+  --human: #6a4fc4;       /* 보라: 사람 몫·셋째 계열 */
+  --human-soft: #ece7fa;
+  --s4: #b8327a;          /* 넷째 계열(구성 막대 전용) */
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #161d25; --ink: #e6ebf1; --muted: #98a5b3; --line: #2b3541;
+    --accent: #7ea0ff; --accent-soft: #1c2840; --hot: #f08a4b; --hot-soft: #36241a;
+    --ai: #4cc3a2; --ai-soft: #15302a; --mix: #e0a34a; --mix-soft: #33281a;
+    --human: #a995f0; --human-soft: #262040; --s4: #e070ad;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #161d25; --ink: #e6ebf1; --muted: #98a5b3; --line: #2b3541;
+  --accent: #7ea0ff; --accent-soft: #1c2840; --hot: #f08a4b; --hot-soft: #36241a;
+  --ai: #4cc3a2; --ai-soft: #15302a; --mix: #e0a34a; --mix-soft: #33281a;
+  --human: #a995f0; --human-soft: #262040; --s4: #e070ad;
+  color-scheme: dark;
+}
+
+/* =========================================================
+   2) 기본 글꼴·뼈대 — 폭 900px, 블록 사이 40px
+   ========================================================= */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.wrap { max-width: 900px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(26px, 4.6vw, 36px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 21px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+p, ul, ol, figure { margin: 0; }
+a { color: var(--accent); }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.muted { color: var(--muted); }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* 고정 목차 (알약 링크 + 모두 펼치기 버튼) */
+nav.toc { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc .in { max-width: 900px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; gap: 6px; overflow-x: auto; }
+nav.toc a { text-decoration: none; color: var(--ink); font-size: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+nav.toc button { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); white-space: nowrap; cursor: pointer; margin-left: auto; }
+nav.toc button:hover, nav.toc button:focus-visible { background: var(--accent-soft); outline: none; }
+
+/* =========================================================
+   3) 맨 위 결론 한 장
+   ========================================================= */
+.concl { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.concl .big { font-size: 18px; font-weight: 600; line-height: 1.55; border-left: 3px solid var(--hot); padding-left: 14px; }
+.three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.three a { text-decoration: none; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.three a:hover, .three a:focus-visible { border-color: var(--accent); outline: none; }
+.three .k { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+.three p { font-size: 14.5px; }
+.insight-line { font-size: 15px; background: var(--hot-soft); border-radius: 8px; padding: 10px 14px; }
+.insight-line b { color: var(--hot); }
+.todo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.todo b { font-size: 13px; color: var(--muted); font-weight: 600; margin-right: 2px; }
+.todo span { padding: 3px 10px; border-radius: 999px; background: var(--hot-soft); color: var(--hot); }
+@media (max-width: 680px) { .three { grid-template-columns: minmax(0, 1fr); } }
+
+/* =========================================================
+   4) 편(part): 한 줄 결론 → 도식 1~2개 → 짧은 근거 → 자세히 보기
+   ========================================================= */
+.part { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 56px; }
+.part-head { display: flex; flex-direction: column; gap: 6px; }
+.part-head .one { font-size: 16px; max-width: 68ch; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.fig .scroll { overflow-x: auto; }
+.fig svg { display: block; width: 100%; height: auto; color: var(--ink); font-family: var(--f-body); }
+.fig svg.w600 { min-width: 600px; }
+.fig svg.w520 { min-width: 520px; }
+.fig figcaption { font-size: 13px; color: var(--muted); }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* 숫자 칸 (1px 선으로 나눈 격자) */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.kpis > div { background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; min-width: 0; }
+.kpis .v { font-family: var(--f-mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kpis .k { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis.k3 { grid-template-columns: minmax(0, 1fr); } }
+.note { font-size: 14.5px; }
+.note b { font-weight: 600; }
+
+/* 구성 막대(한 줄 100%) + 범례 + 칩 */
+.bar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; }
+.bar span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; font-family: var(--f-mono); min-width: 0; white-space: nowrap; overflow: hidden; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--hot-soft); color: var(--hot); }
+
+/* 비교표 (더 나은 쪽 = 주황 굵게) */
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.cmp th, .cmp td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.cmp thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--bg); }
+.cmp td:first-child { font-weight: 600; white-space: nowrap; }
+.cmp .win { color: var(--hot); font-weight: 600; }
+.cmp td.num, .cmp th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 계단(단계 중 '지금 여기') */
+.ladder { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ladder li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
+.ladder .n { font-family: var(--f-mono); color: var(--muted); }
+.ladder .pill { font-size: 12px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; color: var(--muted); }
+.ladder li.here { border-color: var(--hot); background: var(--hot-soft); }
+.ladder li.here .pill { border-color: var(--hot); color: var(--hot); }
+.ladder li.partly .pill { border-color: var(--mix); color: var(--mix); }
+
+/* 식(곱셈·덧셈을 칸으로) + 큰 통찰 상자 */
+.big-insight { border: 2px solid var(--hot); border-radius: 12px; padding: 18px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; }
+.big-insight h3 { font-size: 18px; color: var(--hot); }
+.eq { display: grid; grid-template-columns: 70px repeat(5, auto) minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: 15px; }
+.eq .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.eq .term { padding: 3px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; text-align: center; }
+.eq .op { color: var(--muted); text-align: center; }
+.eq .res { font-weight: 600; }
+.eq .bad { color: var(--hot); } .eq .good { color: var(--ai); }
+@media (max-width: 640px) { .eq { grid-template-columns: 56px repeat(5, auto); } .eq .note2 { grid-column: 1 / -1; } }
+.thesis { border-left: 3px solid var(--hot); padding: 2px 0 2px 12px; font-size: 14.5px; }
+
+/* 카드 묶음 */
+.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 680px) { .cards2, .cards3 { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card.hot { border-color: var(--hot); background: var(--hot-soft); }
+.card .lab { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+.card h5 { font-size: 15px; font-weight: 600; margin: 0; }
+.card p { font-size: 14px; }
+.card .warn { color: var(--mix); font-weight: 600; font-size: 14.5px; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; }
+.flow span { padding: 1px 8px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line); }
+.flow i { font-style: normal; color: var(--muted); }
+
+/* =========================================================
+   5) 자세히 보기 (+/− 원형 표시)
+   ========================================================= */
+details.more { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+details.more > summary { cursor: pointer; list-style: none; padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; border-radius: 12px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 14px; line-height: 1; }
+details.more[open] > summary::before { content: "−"; background: var(--accent); color: var(--surface); }
+details.more > summary .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+details.more > summary .sm { font-weight: 400; color: var(--muted); font-size: 13px; }
+details.more > summary:hover, details.more > summary:focus-visible { color: var(--accent); outline: none; }
+.more-body { padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 24px; border-top: 1px solid var(--line); }
+.more-body h4 { font-size: 15px; font-weight: 700; margin: 0; }
+.more-body .blk { display: flex; flex-direction: column; gap: 10px; }
+.more-body .scroll { overflow-x: auto; }
+.more-body p { font-size: 14.5px; }
+.bl { padding-left: 1.15em; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.bl li::marker { color: var(--muted); }
+/* 타임라인 (왼쪽 시점 · 오른쪽 내용, 지금은 주황) */
+.tl { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.tl > li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding-block: 14px; border-top: 1px solid var(--line); }
+.tl > li:last-child { border-bottom: 1px solid var(--line); }
+.tl .when { display: flex; flex-direction: column; gap: 2px; }
+.tl .when b { font-family: var(--f-mono); font-size: 14.5px; font-weight: 500; }
+.tl .when span { font-size: 12px; color: var(--muted); }
+.tl li.now .when b { color: var(--hot); }
+.tl .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tl h5 { font-size: 15px; font-weight: 600; margin: 0; }
+.rc { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc span { font-size: 12.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.rc span.ai { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 560px) { .tl > li { grid-template-columns: minmax(0, 1fr); gap: 6px; } .tl .when { flex-direction: row; gap: 10px; align-items: baseline; } }
+
+/* 토론 질문 · 바닥글 */
+.qs { padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+footer .src { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+
+/* =========================================================
+   6) SVG 색 클래스 — SVG 안에서는 색을 직접 쓰지 않고 이 클래스만 씀
+   ========================================================= */
+.s-line { stroke: var(--line); } .s-ink { stroke: currentColor; } .s-muted { stroke: var(--muted); }
+.s-hot { stroke: var(--hot); } .s-ai { stroke: var(--ai); } .s-mix { stroke: var(--mix); } .s-human { stroke: var(--human); } .s-accent { stroke: var(--accent); }
+.f-surface { fill: var(--surface); } .f-bg { fill: var(--bg); } .f-none { fill: none; } .f-muted { fill: var(--muted); }
+.f-accent { fill: var(--accent); } .f-accent-soft { fill: var(--accent-soft); } .f-hot { fill: var(--hot); } .f-hot-soft { fill: var(--hot-soft); }
+.f-ai { fill: var(--ai); } .f-ai-soft { fill: var(--ai-soft); } .f-mix-soft { fill: var(--mix-soft); } .f-human-soft { fill: var(--human-soft); }
+.t-ink { fill: currentColor; } .t-muted { fill: var(--muted); } .t-hot { fill: var(--hot); } .t-accent { fill: var(--accent); }
+.t-ai { fill: var(--ai); } .t-mix { fill: var(--mix); } .t-human { fill: var(--human); } .t-mono { font-family: var(--f-mono); }
+.dash { stroke-dasharray: 5 4; }
+
+@media print {
+  nav.toc { display: none; }
+  body { background: #fff; }
+  .fig, .concl, details.more { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="목차"><div class="in">
+  <a href="#summary">결론</a>
+  <a href="#part1">1편 변화</a>
+  <a href="#part2">2편 구조</a>
+  <a href="#part3">3편 비용·전망</a>
+  <a href="#talk">토론</a>
+  <button type="button" id="toggleAll" aria-pressed="false">자세히 모두 펼치기</button>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ============ 결론 한 장 ============ -->
+<header id="summary" class="part">
+  <span class="eyebrow">스터디 합본 · 1~3편 · 예시 날짜</span>
+  <h1>예시 제목: 리서치 자동화 1년 회고</h1>
+  <div class="concl">
+    <span class="eyebrow">결론</span>
+    <p class="big">결론을 두세 문장으로 먼저 쓴다. 무엇이 바뀌었고, 그래서 무엇이 남았는지. 이 페이지의 모든 숫자와 이름은 가상의 예시다.</p>
+    <div class="three">
+      <a href="#part1"><span class="k">1편 · 변화</span><p>편마다 한 줄 요약. 숫자 하나를 넣으면 기억에 남는다. 예: 자동화 단계 12개 → 48개.</p></a>
+      <a href="#part2"><span class="k">2편 · 구조</span><p>사람이 짠 순서와 모델이 정하는 순서를 나란히 비교한다.</p></a>
+      <a href="#part3"><span class="k">3편 · 비용·전망</span><p>단가는 내리고 맡길 수 있는 일은 커진다. 추세가 이어지면 1년 뒤 어디쯤인지.</p></a>
+      <a href="#talk"><span class="k">토론</span><p>스터디에서 이야기할 질문 다섯 개.</p></a>
+    </div>
+    <p class="insight-line"><b>가장 중요한 통찰</b> — 한 문장으로 가장 놀라웠던 점을 적는다. 예상과 실제가 어떻게 달랐는지를 쓰면 좋다. <a href="#part3">3편으로 →</a></p>
+    <div class="todo"><b>그래서</b><span>할 일 하나</span><span>할 일 둘</span><span>할 일 셋</span></div>
+  </div>
+</header>
+
+<!-- ============ 1편 ============ -->
+<section id="part1" class="part">
+  <div class="part-head">
+    <span class="eyebrow">1편 · 예시 팀의 1년</span>
+    <h2>제목은 그 편의 결론 한 문장이다</h2>
+    <p class="one muted">한두 문장의 부제. 무엇을 근거로 보는지, 지금 어디까지 왔는지.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll" id="g-timeline"></div>
+    <figcaption>위: 달마다 새로 만든 작업 수 · 가운데: 단계 · 아래: 그때 맡긴 일. 마지막 달(주황)이 지금이다.</figcaption>
+  </figure>
+
+  <div class="kpis">
+    <div><span class="v">12개</span><span class="k">1월 · 자동화 단계</span></div>
+    <div><span class="v">48개</span><span class="k">12월 · 자동화 단계</span></div>
+    <div><span class="v">7.5분</span><span class="k">보고서 한 편 소요</span></div>
+    <div><span class="v">320</span><span class="k">하반기 실행 횟수</span></div>
+  </div>
+
+  <div class="fig">
+    <h3>누가 무엇을 맡나 · 단계 48개</h3>
+    <div class="bar" role="img" id="g-share"></div>
+    <div class="legend" id="g-share-legend"></div>
+    <div class="chips"><span>최종 보고서</span><span>분류 1차</span><span>요약</span><span>검산</span></div>
+    <p class="note muted">원칙 한 줄: 쓴 모델과 검토하는 모델을 다르게 둔다. 같은 모델은 맹점도 같기 때문.</p>
+  </div>
+
+  <details class="more" id="more1">
+    <summary><span class="tx">1편 자세히 보기<span class="sm">단계별 타임라인 · 1월 vs 12월 비교</span></span></summary>
+    <div class="more-body">
+      <div class="blk">
+        <h4>네 단계로 본 변화</h4>
+        <ol class="tl">
+          <li><div class="when"><b>1~2월</b><span>수집</span></div><div class="body"><h5>자료를 모으고 세는 단계</h5><ul class="bl"><li>세부 사항 한 줄</li><li>세부 사항 한 줄</li></ul><div class="rc"><span><b>사람</b> 설계·운영 전부</span><span class="ai"><b>AI</b> 질문에 답</span></div></div></li>
+          <li><div class="when"><b>3~6월</b><span>분업</span></div><div class="body"><h5>단계마다 모델을 나눠 쓰는 단계</h5><ul class="bl"><li>세부 사항 한 줄</li></ul><div class="rc"><span><b>사람</b> 원칙·최종 확정</span><span class="ai"><b>AI</b> 판정과 상호 검증</span></div></div></li>
+          <li><div class="when"><b>7~10월</b><span>확장</span></div><div class="body"><h5>하루 만에 화면까지 나오는 단계</h5><ul class="bl"><li>세부 사항 한 줄</li></ul></div></li>
+          <li class="now"><div class="when"><b>11~12월</b><span>지금</span></div><div class="body"><h5>에이전트가 스스로 조사·작성하는 단계</h5><ul class="bl"><li>세부 사항 한 줄</li></ul></div></li>
+        </ol>
+      </div>
+      <div class="blk">
+        <h4>1월 vs 12월</h4>
+        <p class="muted">주황 글씨는 그 항목에서 더 나은 쪽.</p>
+        <div class="scroll"><table class="cmp">
+          <thead><tr><th>항목</th><th>1월</th><th>12월</th></tr></thead>
+          <tbody>
+            <tr><td>한 번에 맡기는 일</td><td>글 한 건 요약</td><td class="win">보고서 한 편</td></tr>
+            <tr><td>사람이 하는 일</td><td>순서 설계·조립</td><td class="win">질문·검증</td></tr>
+            <tr><td>건당 비용</td><td class="win num">$0.4</td><td class="num">$4.0</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 2편 ============ -->
+<section id="part2" class="part">
+  <div class="part-head">
+    <span class="eyebrow">2편 · 구조</span>
+    <h2>순서를 짜던 코드는 줄고, 바깥 울타리는 남는다</h2>
+    <p class="one muted">위는 사람이 정한 순서, 아래는 모델이 정하는 순서.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll" id="g-flow"></div>
+    <figcaption>상자 = 단계, 화살표 = 다음 단계로 넘김. 주황 상자는 지금 방식의 핵심.</figcaption>
+  </figure>
+
+  <div class="row2">
+    <div class="fig">
+      <h3>지금 어디쯤인가</h3>
+      <ol class="ladder">
+        <li><span class="n">1</span><span><b>질문·답변</b> 사람이 매번 묻는다</span><span class="pill">지남</span></li>
+        <li><span class="n">2</span><span><b>정해진 순서</b> 사람이 단계를 잇는다</span><span class="pill">지남</span></li>
+        <li class="here"><span class="n">3</span><span><b>도구 사용</b> 모델이 자료 창구를 고른다</span><span class="pill">지금</span></li>
+        <li class="partly"><span class="n">4</span><span><b>코드 실행</b> 모델이 계산을 직접 한다</span><span class="pill">일부</span></li>
+        <li><span class="n">5</span><span><b>장시간 자율</b> 며칠짜리 일을 혼자 끝낸다</span><span class="pill">아직</span></li>
+      </ol>
+    </div>
+    <div class="big-insight">
+      <h3>비용이 바뀌는 식</h3>
+      <div class="eq">
+        <span class="lab">1월</span><span class="term">단계 12</span><span class="op">×</span><span class="term">$0.03</span><span class="op">=</span><span class="res good">$0.4</span><span class="note2 muted">조각</span>
+        <span class="lab">12월</span><span class="term">도구 29회</span><span class="op">×</span><span class="term">$0.14</span><span class="op">=</span><span class="res bad">$4.0</span><span class="note2 muted">10배·깊이</span>
+      </div>
+      <p class="thesis">한 줄 주장: 비싸진 만큼 사람이 하던 일을 덜었는지가 기준이다.</p>
+    </div>
+  </div>
+
+  <div class="cards3">
+    <div class="card"><span class="lab">남는 것 1</span><h5>사실 고정</h5><p>숫자는 코드가 정하고 모델은 해석만 한다.</p></div>
+    <div class="card hot"><span class="lab">남는 것 2</span><h5>권한과 격리</h5><p>무엇을 열어 줄지는 사람이 정한다.</p></div>
+    <div class="card"><span class="lab">남는 것 3</span><h5>취향과 규칙</h5><p class="warn">문서로 남기지 않으면 사라진다.</p></div>
+  </div>
+  <div class="flow"><span>질문</span><i>→</i><span>자료 조회</span><i>→</i><span>초안</span><i>→</i><span>반박 검토</span><i>→</i><span>확정</span></div>
+</section>
+
+<!-- ============ 3편 ============ -->
+<section id="part3" class="part">
+  <div class="part-head">
+    <span class="eyebrow">3편 · 비용과 전망</span>
+    <h2>단가는 1년에 몇 분의 1로 내리고, 맡길 수 있는 일은 몇 배로 커진다</h2>
+    <p class="one muted">실선은 관측, 점선과 옅은 영역은 추세를 이은 추정이다.</p>
+  </div>
+
+  <div class="row2">
+    <figure class="fig">
+      <div id="g-price"></div>
+      <figcaption>예시 단가($/100만 토큰). 계단 = 가격 인하 시점. 점선 구간은 추세를 그대로 이은 추정.</figcaption>
+    </figure>
+    <figure class="fig">
+      <div id="g-horizon"></div>
+      <figcaption>예시 작업 지평(로그 축). 점선은 몇 달마다 두 배라는 추세를 이은 추정. 최근 값일수록 불확실성이 크다.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll" id="g-concept"></div>
+    <figcaption>개념도. 높이는 AI가 맡는 정도를 대략 나타낸 것이며 측정값이 아니다.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 토론 ============ -->
+<section id="talk" class="part">
+  <div class="part-head">
+    <span class="eyebrow">토론</span>
+    <h2>스터디에서 이야기해 볼 질문</h2>
+  </div>
+  <ol class="qs">
+    <li>다음 모델이 나오면 지워도 되는 단계는 무엇인가?</li>
+    <li>‘숫자는 코드, 해석은 모델’ 원칙은 언제까지 유지될까?</li>
+    <li>우리만의 경쟁력은 데이터·규칙·판단 중 어디에 남나?</li>
+  </ol>
+</section>
+
+<footer>
+  <span>수치 기준: 무엇을 어떻게 셌는지 한두 문장. 날짜 기준을 적는다.</span>
+  <span>한계: 확인하지 못한 것, 추정인 것을 적는다.</span>
+  <div class="src"><a href="#summary">출처 이름 1</a><a href="#summary">출처 이름 2</a></div>
+</footer>
+
+</div>
+
+<!-- =========================================================
+     데이터 — 새 자료를 만들 때는 이 블록의 값만 바꿈 (전부 가상의 예시)
+     ========================================================= -->
+<script>
+const DATA = {
+  // ① 월별 막대 + 단계 띠 + 그때 맡긴 일. 마지막(hot) = 지금
+  timeline: {
+    bars: [['1월',4],['2월',8],['3월',2],['4월',5],['5월',7],['6월',10],['7월',3],['8월',6],['9월',9],['10월',12],['11월',14],['12월',16]],
+    phases: [ // from/to = 막대 번호(0부터), hot = 지금 단계
+      {from:0,to:1,label:'수집',sub:'답변'},{from:2,to:5,label:'분업',sub:'단계 분업·상호 검증'},
+      {from:6,to:9,label:'확장',sub:'하루 만에 화면'},{from:10,to:11,label:'에이전트',sub:'자율 조사',hot:true}]
+  },
+  // ② 구성 막대 (한 줄 100%)
+  share: [{name:'모델 A',v:20,color:'var(--ai)',role:'대량 추출·검산'},{name:'모델 B',v:18,color:'var(--hot)',role:'작성·판단'},
+          {name:'모델 C',v:7,color:'var(--human)',role:'요약·번역'},{name:'모델 D',v:3,color:'var(--s4)',role:'주 1회 최종 편집'}],
+  // ③ 흐름도: 줄마다 단계 상자. hot = 핵심
+  flow: [
+    {title:'사람이 짠 순서', nodes:[{t:'수집',s:'원문'},{t:'요약',s:'조각마다'},{t:'판정',s:'규칙'},{t:'작성',s:'템플릿'},{t:'화면',s:'고정 순서'}]},
+    {title:'모델이 정하는 순서', nodes:[{t:'질문',s:'목표만'},{t:'에이전트',s:'도구를 골라 씀',hot:true},{t:'숫자 고정',s:'코드'},{t:'검수',s:'다른 모델'}]}
+  ],
+  // ④ 추세 + 추정 (x = 소수 연도). step:true 면 계단선
+  price: {step:true, color:'hot', yMax:80, yTicks:[0,25,50,75], yFmt:v=>'$'+v,
+    xTicks:[[2025.17,'2025.3'],[2026,'2026'],[2027,'2027']],
+    points:[[2025.4,75,'$75 1세대'],[2025.9,25,'$25 2세대'],[2026.7,20,'$20 3세대','sw']],  // 넷째 값 = 이름표 위치 ne·nw·se·sw·e·w
+    proj:{x:2027.9, y:3, lo:1.5, hi:4, label:'같은 성능 $1.5~4?'}},
+  horizon: {log:true, color:'accent', yMin:0.5, yMax:1000, yTicks:[1,10,100,1000], yFmt:v=>v+'h',
+    xTicks:[[2025.17,'2025.3'],[2026,'2026'],[2027,'2027']],
+    points:[[2025.17,1,'약 1시간','se'],[2026.85,39,'약 39시간','nw']],
+    proj:{x:2027.9, y:200, lo:130, hi:310, label:'130~310시간?'}},
+  // ⑤ 개념도: 단계별 AI 몫(0~1)
+  concept: [['수집',0.9],['요약',0.85],['감시',0.8],['숫자 정리',0.6],['분류',0.55],['질문 설계',0.2],['원천 정보',0.15],['검증',0.35],['베팅',0.05]]
+};
+</script>
+
+<!-- =========================================================
+     SVG 도식 도구 — 고치지 않고 그대로 씀. 색은 CSS 클래스(s-*, f-*, t-*)로만 줌
+     ========================================================= -->
+<script>
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))if(v!=null)e.setAttribute(k,v);if(text!=null)e.textContent=text;return e;}
+function svgBox(target,w,h,label,cls){const s=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':label,class:cls});document.getElementById(target).replaceChildren(s);return s;}
+function arrowDef(s){const d=el('defs');const m=el('marker',{id:'ar-'+s.parentNode.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});m.append(el('path',{d:'M0,0 L10,5 L0,10 z',class:'f-muted'}));d.append(m);s.append(d);return `url(#ar-${s.parentNode.id})`;}
+
+// ① 월별 막대 + 단계 띠 + 아래 설명
+function barTimeline(target,{bars,phases}){
+  const W=700,H=212,x0=30,step=(W-x0-10)/bars.length,bw=Math.min(36,step*.6),base=118,max=Math.max(...bars.map(b=>b[1])),sc=v=>v/max*75;
+  const label='월별 값과 단계: '+phases.map(p=>`${bars[p.from][0]}~${bars[p.to][0]} ${p.label}`).join(', ');
+  const s=svgBox(target,W,H,label,'w600');
+  s.append(el('line',{x1:x0,y1:base,x2:W-10,y2:base,class:'s-line','stroke-width':1}));
+  const hotIdx=phases.find(p=>p.hot);
+  bars.forEach(([m,v],i)=>{const cx=x0+step*(i+.5),hot=hotIdx&&i===bars.length-1;
+    s.append(el('rect',{x:cx-bw/2,y:base-sc(v),width:bw,height:Math.max(sc(v),2),rx:3,class:hot?'f-hot':'f-accent'}));
+    s.append(el('text',{x:cx,y:base-sc(v)-6,'font-size':12,'text-anchor':'middle',class:'t-ink t-mono'},v));
+    s.append(el('text',{x:cx,y:134,'font-size':12,'text-anchor':'middle',class:'t-muted'},m));});
+  phases.forEach(p=>{const xa=x0+step*p.from+1,xb=x0+step*(p.to+1)-1,cx=(xa+xb)/2;
+    s.append(el('rect',{x:xa,y:146,width:xb-xa,height:26,rx:4,class:p.hot?'f-hot-soft':'f-accent-soft'}));
+    s.append(el('text',{x:cx,y:164,'font-size':12.5,'font-weight':600,'text-anchor':'middle',class:p.hot?'t-hot':'t-accent'},p.label));
+    s.append(el('text',{x:cx,y:192,'font-size':11.5,'text-anchor':'middle',class:'t-muted'},p.sub));});
+}
+// ② 구성 막대(HTML) + 범례
+function shareBar(target,legendTarget,parts){
+  const tot=parts.reduce((a,p)=>a+p.v,0),bar=document.getElementById(target);
+  bar.setAttribute('aria-label',parts.map(p=>`${p.name} ${p.v}`).join(', '));
+  bar.innerHTML=parts.map((p,i)=>`<span style="width:${(p.v/tot*100).toFixed(1)}%;background:${p.color}">${i<2?p.name+' ':''}${p.v}</span>`).join('');
+  document.getElementById(legendTarget).innerHTML=parts.map(p=>`<span><i style="background:${p.color}"></i>${p.name} · ${p.role}</span>`).join('');
+}
+// ③ 흐름도: 줄마다 상자를 화살표로 이음
+function flowRows(target,rows){
+  const W=720,rowH=120,H=rows.length*rowH+12;
+  const s=svgBox(target,W,H,rows.map(r=>r.title+': '+r.nodes.map(n=>n.t).join(' → ')).join(' / '),'w600'),mk=arrowDef(s);
+  rows.forEach((r,ri)=>{const y=ri*rowH+34,n=r.nodes.length,gap=26,bw=(W-20-gap*(n-1))/n;
+    s.append(el('text',{x:10,y:ri*rowH+20,'font-size':12.5,'font-weight':600,class:'t-muted'},r.title));
+    r.nodes.forEach((d,i)=>{const x=10+i*(bw+gap);
+      s.append(el('rect',{x,y,width:bw,height:62,rx:8,class:d.hot?'f-hot-soft s-hot':'f-surface s-line','stroke-width':d.hot?1.6:1}));
+      s.append(el('text',{x:x+bw/2,y:y+27,'font-size':14,'font-weight':600,'text-anchor':'middle',class:d.hot?'t-hot':'t-ink'},d.t));
+      s.append(el('text',{x:x+bw/2,y:y+47,'font-size':11.5,'text-anchor':'middle',class:'t-muted'},d.s));
+      if(i<n-1)s.append(el('line',{x1:x+bw+2,y1:y+31,x2:x+bw+gap-3,y2:y+31,class:'s-muted','stroke-width':1.4,'marker-end':mk}));});
+    if(ri<rows.length-1)s.append(el('line',{x1:10,x2:W-10,y1:(ri+1)*rowH+4,y2:(ri+1)*rowH+4,class:'s-line dash','stroke-width':1}));});
+}
+// ④ 추세 + 추정(점선 + 옅은 범위). log:true 면 로그 축, step:true 면 계단선
+function trendChart(target,o){
+  const W=420,H=200,L=40,R=410,T=16,B=170,xs=o.xTicks.map(t=>t[0]),xMin=Math.min(o.points[0][0],...xs),xMax=Math.max(o.proj?o.proj.x:0,...o.points.map(p=>p[0]));
+  const X=x=>L+(x-xMin)/(xMax-xMin)*(R-L-10),Y=o.log?(v=>B-(Math.log10(v)-Math.log10(o.yMin))/(Math.log10(o.yMax)-Math.log10(o.yMin))*(B-T)):(v=>B-v/o.yMax*(B-T-10));
+  const c=o.color,pts=o.points;
+  const s=svgBox(target,W,H,pts.map(p=>p[2]).join(', ')+(o.proj?' · 추정 '+o.proj.label:''),null);
+  const g=el('g',{class:'s-line','stroke-width':1});o.yTicks.forEach(v=>g.append(el('line',{x1:L,x2:R,y1:Y(v),y2:Y(v)})));s.append(g);
+  o.yTicks.forEach(v=>s.append(el('text',{x:34,y:Y(v)+3,'font-size':10.5,'text-anchor':'end',class:'t-muted t-mono'},o.yFmt(v))));
+  o.xTicks.forEach(([x,l])=>s.append(el('text',{x:X(x)+(x===xMin?4:0),y:188,'font-size':10.5,'text-anchor':'middle',class:'t-muted'},l)));
+  const last=pts[pts.length-1];
+  if(o.proj){const p=o.proj;
+    s.append(el('polygon',{points:`${X(last[0])},${Y(last[1])} ${X(p.x)},${Y(p.hi)} ${X(p.x)},${Y(p.lo)}`,class:`f-${c}-soft`}));
+    s.append(el('line',{x1:X(last[0]),y1:Y(last[1]),x2:X(p.x),y2:Y(p.y),class:`s-${c} dash`,'stroke-width':1.4}));
+    s.append(el('text',{x:R-6,y:Math.min(Y(p.hi),Y(p.lo),Y(last[1]))-8,'font-size':10.5,'text-anchor':'end',class:`t-${c}`},p.label));}
+  let d=`M${X(pts[0][0])},${Y(pts[0][1])}`;
+  pts.slice(1).forEach(p=>{d+=o.step?` H${X(p[0])} V${Y(p[1])}`:` L${X(p[0])},${Y(p[1])}`;});
+  s.append(el('path',{d,class:`f-none s-${c}`,'stroke-width':2.4}));
+  const POS={ne:[8,-8,'start'],nw:[-8,-8,'end'],se:[8,15,'start'],sw:[-8,15,'end'],e:[10,4,'start'],w:[-10,4,'end']};
+  pts.forEach(p=>{s.append(el('circle',{cx:X(p[0]),cy:Y(p[1]),r:3.5,class:`f-${c}`}));
+    const [dx,dy,anchor]=POS[p[3]||'ne'];s.append(el('text',{x:X(p[0])+dx,y:Y(p[1])+dy,'font-size':11,'text-anchor':anchor,class:'t-ink'},p[2]));});
+}
+// ⑤ 개념도: 단계별 몫을 높이로 (측정값 아님을 캡션에 적을 것)
+function conceptArea(target,steps){
+  const W=720,H=210,L=20,R=700,T=24,B=150,n=steps.length,w=(R-L)/n,Y=v=>B-v*(B-T);
+  const s=svgBox(target,W,H,'단계별 AI 몫(개념도): '+steps.map(([k,v])=>`${k} ${Math.round(v*100)}%`).join(', '),'w600');
+  s.append(el('line',{x1:L,x2:R,y1:B,y2:B,class:'s-line','stroke-width':1}));
+  const pts=[`${L},${B}`,...steps.map(([k,v],i)=>`${L+w*(i+.5)},${Y(v)}`),`${R},${B}`].join(' ');
+  s.append(el('polygon',{points:pts,class:'f-ai-soft'}));
+  s.append(el('path',{d:'M'+steps.map(([k,v],i)=>`${L+w*(i+.5)},${Y(v)}`).join(' L'),class:'f-none s-ai','stroke-width':2}));
+  steps.forEach(([k,v],i)=>{const cx=L+w*(i+.5);s.append(el('circle',{cx,cy:Y(v),r:3,class:'f-ai'}));
+    s.append(el('text',{x:cx,y:B+18,'font-size':12,'text-anchor':'middle',class:v<.3?'t-hot':'t-muted','font-weight':v<.3?600:400},k));});
+  s.append(el('text',{x:L,y:14,'font-size':11,class:'t-ai'},'AI 몫 ↑'));
+  s.append(el('text',{x:R,y:B+44,'font-size':11.5,'text-anchor':'end',class:'t-hot'},'주황 = 사람 몫이 커지는 일'));
+}
+// 자세히 모두 펼치기 / 접기 (인쇄할 때는 모두 펼침)
+(function(){const btn=document.getElementById('toggleAll'),all=()=>[...document.querySelectorAll('details.more:not(.out)')];
+  const sync=()=>{const open=all().every(d=>d.open);btn.textContent=open?'자세히 모두 접기':'자세히 모두 펼치기';btn.setAttribute('aria-pressed',open);};
+  btn.addEventListener('click',()=>{const open=!all().every(d=>d.open);all().forEach(d=>d.open=open);sync();});
+  all().forEach(d=>d.addEventListener('toggle',sync));window.addEventListener('beforeprint',()=>{all().forEach(d=>d.open=true);sync();});})();
+</script>
+
+<!-- 그리기 -->
+<script>
+'use strict';
+try{
+  barTimeline('g-timeline',DATA.timeline);
+  shareBar('g-share','g-share-legend',DATA.share);
+  flowRows('g-flow',DATA.flow);
+  trendChart('g-price',DATA.price);
+  trendChart('g-horizon',DATA.horizon);
+  conceptArea('g-concept',DATA.concept);
+  window.REPORT_READY=true;
+}catch(err){console.error(err);window.REPORT_ERROR=String(err);}
+</script>
+</body>
+</html>
